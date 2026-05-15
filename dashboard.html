@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FINOVA — Dashboard</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="dashboard">
+
+<!-- Mobile overlay -->
+<div class="mobile-nav-overlay" id="mobileOverlay"></div>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside class="sidebar" id="sidebar">
+
+  <!-- Logo -->
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fa-solid fa-chart-line"></i></div>
+    <div>
+      <div class="logo-text">FINOVA</div>
+      <div class="logo-tagline">Finance Tracker</div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+
+    <div class="nav-section-label">Main</div>
+
+    <div class="nav-item active" data-section="dashboard">
+      <span class="nav-icon"><i class="fa-solid fa-house"></i></span>
+      Dashboard
+    </div>
+
+    <div class="nav-item" data-section="transactions">
+      <span class="nav-icon"><i class="fa-solid fa-list-ul"></i></span>
+      Transactions
+      <span class="nav-badge" id="txnBadge">0</span>
+    </div>
+
+    <div class="nav-item" data-section="budget">
+      <span class="nav-icon"><i class="fa-solid fa-piggy-bank"></i></span>
+      Budget Planner
+    </div>
+
+    <div class="nav-item" data-section="reports">
+      <span class="nav-icon"><i class="fa-solid fa-chart-pie"></i></span>
+      Reports
+    </div>
+
+    <div class="nav-item" data-section="goals">
+      <span class="nav-icon"><i class="fa-solid fa-bullseye"></i></span>
+      Savings Goals
+      <span class="nav-badge" style="background:var(--secondary);">New</span>
+    </div>
+
+    <div class="nav-item" data-section="ai">
+      <span class="nav-icon"><i class="fa-solid fa-robot"></i></span>
+      AI Advisor
+      <span class="nav-badge" style="background:linear-gradient(135deg,#8B5CF6,#3B82F6);">AI</span>
+    </div>
+
+    <div class="nav-section-label">Account</div>
+
+    <div class="nav-item" data-section="profile">
+      <span class="nav-icon"><i class="fa-solid fa-gear"></i></span>
+      Profile & Settings
+    </div>
+
+    <div class="nav-item" id="navLogout" style="color:var(--danger)">
+      <span class="nav-icon" style="color:var(--danger)"><i class="fa-solid fa-right-from-bracket"></i></span>
+      Logout
+    </div>
+
+  </nav>
+
+  <!-- User chip -->
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-avatar" id="sidebarInitials">??</div>
+      <div class="user-chip-info">
+        <div class="name" id="sidebarUsername">Loading...</div>
+        <div class="role">Personal Account</div>
+        <div class="version" style="font-size: 10px; color: var(--text-light); margin-top: 2px;">Version 1.1.0</div>
+      </div>
+    </div>
+  </div>
+
+</aside>
+
+<!-- ══════════════ TOPBAR ══════════════ -->
+<header class="topbar">
+  <button class="topbar-btn hamburger" id="hamburger" aria-label="Menu">
+    <i class="fa-solid fa-bars"></i>
+  </button>
+  <h1 class="topbar-title" id="topbarTitle">Dashboard</h1>
+  <div class="topbar-actions">
+    <button class="topbar-btn" id="topbarAddBtn" title="Add Transaction">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+    <button class="topbar-btn" id="topbarDarkBtn" title="Toggle Dark Mode" onclick="document.getElementById('darkModeToggle').click()">
+      <i class="fa-solid fa-moon"></i>
+    </button>
+    <button class="topbar-btn" title="Export PDF Report" onclick="exportToPDF()">
+      <i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ══════════════ MAIN CONTENT ══════════════ -->
+<main class="main-content">
+
+  <!-- ════════════════ SECTION: DASHBOARD ════════════════ -->
+  <section class="section active" id="section-dashboard">
+
+    <div class="page-header">
+      <div>
+        <h2>Good day! 👋</h2>
+        <p id="dashMonthLabel">Loading...</p>
+      </div>
+      <div class="header-actions" style="display:flex;gap:10px;">
+        <button class="btn btn-outline btn-sm" id="addIncomeBtn">
+          <i class="fa-solid fa-arrow-down"></i> Add Income
+        </button>
+        <button class="btn btn-primary btn-sm" id="addExpenseBtn">
+          <i class="fa-solid fa-arrow-up"></i> Add Expense
+        </button>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stats-grid">
+      <div class="stat-card balance" style="animation-delay:0s">
+        <div class="stat-icon green"><i class="fa-solid fa-wallet"></i></div>
+        <div class="stat-label">Total Balance</div>
+        <div class="stat-value green" id="statBalance">₹0.00</div>
+      </div>
+      <div class="stat-card income" style="animation-delay:0.05s">
+        <div class="stat-icon green"><i class="fa-solid fa-arrow-trend-up"></i></div>
+        <div class="stat-label">Total Income</div>
+        <div class="stat-value" id="statIncome">₹0.00</div>
+      </div>
+      <div class="stat-card expense" style="animation-delay:0.1s">
+        <div class="stat-icon red"><i class="fa-solid fa-arrow-trend-down"></i></div>
+        <div class="stat-label">Total Expenses</div>
+        <div class="stat-value red" id="statExpense">₹0.00</div>
+      </div>
+      <div class="stat-card savings" style="animation-delay:0.15s">
+        <div class="stat-icon blue"><i class="fa-solid fa-piggy-bank"></i></div>
+        <div class="stat-label">Savings Rate</div>
+        <div class="stat-value blue" id="statSavings">0%</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+
+      <!-- Monthly Overview -->
+      <div class="card" style="animation-delay:0.2s">
+        <div class="card-header">
+          <div>
+            <div class="card-title">This Month</div>
+            <div class="card-subtitle">Income vs Expenses overview</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;text-align:center;">
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.3px;">Income</div>
+            <div style="font-size:20px;font-weight:800;color:var(--primary);margin-top:6px;" id="monthIncome">₹0</div>
+          </div>
+          <div style="border-left:1px solid var(--divider);border-right:1px solid var(--divider);">
+            <div style="font-size:12px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.3px;">Expenses</div>
+            <div style="font-size:20px;font-weight:800;color:var(--danger);margin-top:6px;" id="monthExpense">₹0</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.3px;">Balance</div>
+            <div style="font-size:20px;font-weight:800;margin-top:6px;" id="monthBalance">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-Month Trend Chart -->
+      <div class="card col-full" style="animation-delay:0.25s">
+        <div class="card-header">
+          <div>
+            <div class="card-title">6-Month Trend</div>
+            <div class="card-subtitle">Income vs Expenses by month</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text-muted);">
+            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;background:#059669;border-radius:50%;display:inline-block;"></span> Income</span>
+            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;background:#EF4444;border-radius:50%;display:inline-block;"></span> Expenses</span>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="dashChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="card col-full" style="animation-delay:0.3s">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Recent Transactions</div>
+            <div class="card-subtitle">Latest activity</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="showSection('transactions')">
+            View All <i class="fa-solid fa-arrow-right fa-xs"></i>
+          </button>
+        </div>
+        <div id="recentTxns">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </div><!-- /.dashboard-grid -->
+
+    <!-- AI Insights Strip -->
+    <div class="ai-insights-strip" id="aiInsightsStrip">
+      <div class="ai-insights-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="ai-pulse-dot"></div>
+          <span style="font-weight:700;font-size:14px;">AI Financial Insights</span>
+          <span style="font-size:11px;color:var(--text-muted);background:var(--bg-2);padding:2px 8px;border-radius:20px;font-weight:600;">Powered by Local Engine</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="refreshInsightsBtn">
+          <i class="fa-solid fa-rotate-right fa-xs"></i> Refresh
+        </button>
+      </div>
+      <div class="ai-insights-body" id="aiInsightsBody">
+        <div class="ai-insight-placeholder">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Click Refresh to get AI-powered insights about your finances</span>
+        </div>
+      </div>
+    </div>
+
+  </section><!-- /dashboard -->
+
+
+  <!-- ════════════════ SECTION: TRANSACTIONS ════════════════ -->
+  <section class="section" id="section-transactions">
+
+    <div class="page-header">
+      <div>
+        <h2>Transactions</h2>
+        <p>Manage your income and expenses</p>
+      </div>
+      <div class="header-actions" style="display:flex;gap:10px;">
+        <button class="btn btn-outline btn-sm" id="exportTxnBtn" onclick="exportData()">
+          <i class="fa-solid fa-file-export"></i> Export
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="openAddTxnModal()">
+          <i class="fa-solid fa-plus"></i> Add
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-bar">
+      <!-- Search -->
+      <div class="search-wrap">
+        <i class="fa-solid fa-search"></i>
+        <input class="search-input" type="text" id="searchInput" placeholder="Search transactions...">
+      </div>
+
+      <!-- Type filters -->
+      <div class="filter-chip active" data-type="all"><i class="fa-solid fa-layer-group fa-xs"></i> All</div>
+      <div class="filter-chip" data-type="income"><i class="fa-solid fa-arrow-down fa-xs"></i> Income</div>
+      <div class="filter-chip" data-type="expense"><i class="fa-solid fa-arrow-up fa-xs"></i> Expense</div>
+
+      <!-- Category filter -->
+      <select class="dash-input dash-select" id="filterCategory" style="width:auto;padding:8px 36px 8px 14px;font-size:13px;"></select>
+
+      <!-- Month filter -->
+      <input type="month" class="dash-input" id="filterMonth" style="width:auto;padding:8px 14px;font-size:13px;">
+
+      <!-- Clear -->
+      <button class="btn btn-ghost btn-sm" id="clearFiltersBtn">
+        <i class="fa-solid fa-xmark"></i> Clear
+      </button>
+    </div>
+
+    <!-- Transaction List -->
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:0 8px;" id="txnList">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+  </section><!-- /transactions -->
+
+
+  <!-- ════════════════ SECTION: BUDGET ════════════════ -->
+  <section class="section" id="section-budget">
+
+    <div class="page-header">
+      <div>
+        <h2>Budget Planner</h2>
+        <p>Set and track your monthly budget</p>
+      </div>
+    </div>
+
+    <!-- Budget Hero -->
+    <div class="budget-hero">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h3>Monthly Budget</h3>
+          <div class="amount" id="budgetAmount">Not Set</div>
+          <div class="sub">
+            Spent: <strong id="budgetSpent">₹0</strong> &nbsp;·&nbsp;
+            Remaining: <strong id="budgetRemaining">₹0</strong>
+          </div>
+          <div class="sub" id="budgetPct" style="margin-top:4px;opacity:0.8;">Set a budget to start tracking</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input type="number" class="dash-input" id="budgetInput" placeholder="Set monthly budget..." min="0"
+            style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);color:white;width:200px;">
+          <button class="btn" id="saveBudgetBtn" style="background:white;color:var(--primary-dark);font-weight:700;">
+            <i class="fa-solid fa-check"></i> Save
+          </button>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="budgetFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Category Budgets -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Category Budgets</div>
+          <div class="card-subtitle">Set spending limits per category</div>
+        </div>
+      </div>
+      <div id="catBudgets">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+  </section><!-- /budget -->
+
+
+  <!-- ════════════════ SECTION: REPORTS ════════════════ -->
+  <section class="section" id="section-reports">
+
+    <div class="page-header">
+      <div>
+        <h2>Reports</h2>
+        <p>Visual insights into your finances</p>
+      </div>
+    </div>
+
+    <div class="reports-grid">
+
+      <!-- Pie Chart — Category Spending -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Spending by Category</div>
+            <div class="card-subtitle">All-time expense breakdown</div>
+          </div>
+          <div class="stat-icon red" style="width:36px;height:36px;font-size:14px;"><i class="fa-solid fa-chart-pie"></i></div>
+        </div>
+        <div class="chart-container" style="height:260px;">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Bar Chart — Monthly Expenses -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Monthly Expenses</div>
+            <div class="card-subtitle">Last 6 months</div>
+          </div>
+          <div class="stat-icon red" style="width:36px;height:36px;font-size:14px;"><i class="fa-solid fa-chart-bar"></i></div>
+        </div>
+        <div class="chart-container">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Line Chart — Income vs Expense -->
+      <div class="card col-full">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Income vs Expenses</div>
+            <div class="card-subtitle">6-month comparison trend</div>
+          </div>
+          <div class="stat-icon blue" style="width:36px;height:36px;font-size:14px;"><i class="fa-solid fa-chart-line"></i></div>
+        </div>
+        <div class="chart-container">
+          <canvas id="compChart"></canvas>
+        </div>
+      </div>
+
+    </div><!-- /.reports-grid -->
+
+  </section><!-- /reports -->
+
+
+  <!-- ════════════════ SECTION: AI ADVISOR ════════════════ -->
+  <section class="section" id="section-ai">
+
+    <div class="page-header">
+      <div>
+        <h2><i class="fa-solid fa-robot" style="color:var(--accent);margin-right:8px;"></i>AI Financial Advisor</h2>
+        <p>Personalized insights, analysis and recommendations run entirely in your browser</p>
+      </div>
+      <div class="header-actions" style="display:flex;gap:10px;">
+        <button class="btn btn-primary btn-sm" onclick="openChatbot()">
+          <i class="fa-solid fa-comments"></i> Open Chat
+        </button>
+      </div>
+    </div>
+
+
+
+    <!-- Quick AI Actions Grid -->
+    <div class="ai-actions-grid" id="aiActionsGrid">
+
+      <div class="ai-action-card" onclick="runAIAnalysis('health')">
+        <div class="ai-action-icon" style="background:linear-gradient(135deg,#059669,#06b6d4);">
+          <i class="fa-solid fa-heart-pulse"></i>
+        </div>
+        <div class="ai-action-label">Financial Health Check</div>
+        <div class="ai-action-desc">Overall assessment of your spending habits and financial wellbeing</div>
+        <div class="ai-action-cta">Analyze <i class="fa-solid fa-arrow-right fa-xs"></i></div>
+      </div>
+
+      <div class="ai-action-card" onclick="runAIAnalysis('savings')">
+        <div class="ai-action-icon" style="background:linear-gradient(135deg,#3B82F6,#8B5CF6);">
+          <i class="fa-solid fa-piggy-bank"></i>
+        </div>
+        <div class="ai-action-label">Savings Optimizer</div>
+        <div class="ai-action-desc">Discover where you can cut costs and maximize your savings rate</div>
+        <div class="ai-action-cta">Optimize <i class="fa-solid fa-arrow-right fa-xs"></i></div>
+      </div>
+
+      <div class="ai-action-card" onclick="runAIAnalysis('budget')">
+        <div class="ai-action-icon" style="background:linear-gradient(135deg,#F59E0B,#EF4444);">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </div>
+        <div class="ai-action-label">Budget Recommendations</div>
+        <div class="ai-action-desc">Smart budget limits for each category based on your income</div>
+        <div class="ai-action-cta">Recommend <i class="fa-solid fa-arrow-right fa-xs"></i></div>
+      </div>
+
+      <div class="ai-action-card" onclick="runAIAnalysis('forecast')">
+        <div class="ai-action-icon" style="background:linear-gradient(135deg,#10B981,#059669);">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div class="ai-action-label">Spending Forecast</div>
+        <div class="ai-action-desc">Predict next month's expenses based on historical patterns</div>
+        <div class="ai-action-cta">Forecast <i class="fa-solid fa-arrow-right fa-xs"></i></div>
+      </div>
+
+      <div class="ai-action-card" onclick="runAIAnalysis('tips')">
+        <div class="ai-action-icon" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);">
+          <i class="fa-solid fa-lightbulb"></i>
+        </div>
+        <div class="ai-action-label">Smart Money Tips</div>
+        <div class="ai-action-desc">Personalized financial tips tailored to your spending profile</div>
+        <div class="ai-action-cta">Get Tips <i class="fa-solid fa-arrow-right fa-xs"></i></div>
+      </div>
+
+      <div class="ai-action-card" onclick="runAIAnalysis('goals')">
+        <div class="ai-action-icon" style="background:linear-gradient(135deg,#06b6d4,#3B82F6);">
+          <i class="fa-solid fa-bullseye"></i>
+        </div>
+        <div class="ai-action-label">Goal Planner</div>
+        <div class="ai-action-desc">Plan and track savings goals like emergency fund, vacation, or investments</div>
+        <div class="ai-action-cta">Plan Goals <i class="fa-solid fa-arrow-right fa-xs"></i></div>
+      </div>
+
+    </div>
+
+    <!-- AI Result Panel -->
+    <div class="ai-result-panel card" id="aiResultPanel" style="display:none;">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="ai-pulse-dot"></div>
+          <div class="card-title" id="aiResultTitle">AI Analysis</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="el('aiResultPanel').style.display='none'">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="ai-result-content" id="aiResultContent">
+        <!-- AI response rendered here -->
+      </div>
+      <div class="ai-result-footer">
+        <button class="btn btn-outline btn-sm" onclick="openChatbot()">
+          <i class="fa-solid fa-comments"></i> Continue in Chat
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="copyAIResult()">
+          <i class="fa-solid fa-copy"></i> Copy
+        </button>
+      </div>
+    </div>
+
+  </section><!-- /ai -->
+
+
+  <!-- ════════════════ SECTION: SAVINGS GOALS ════════════════ -->
+  <section class="section" id="section-goals">
+
+    <div class="page-header">
+      <div>
+        <h2>Savings Goals</h2>
+        <p>Set targets and track your progress</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary btn-sm" onclick="openAddGoalModal()">
+          <i class="fa-solid fa-plus"></i> Create Goal
+        </button>
+      </div>
+    </div>
+
+    <!-- Goals Grid -->
+    <div class="goals-grid" id="goalsGrid">
+      <!-- Populated by JS -->
+    </div>
+
+  </section><!-- /goals -->
+
+
+  <!-- ════════════════ SECTION: PROFILE ════════════════ -->
+  <section class="section" id="section-profile">
+
+    <div class="page-header">
+      <div>
+        <h2>Profile & Settings</h2>
+        <p>Manage your account and preferences</p>
+      </div>
+    </div>
+
+    <!-- Profile Hero -->
+    <div class="profile-hero">
+      <div class="profile-avatar-lg" id="profileInitials">?</div>
+      <div class="profile-name" id="profileName">Loading...</div>
+      <div class="profile-since">FINOVA Member</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:24px;text-align:center;">
+        <div>
+          <div style="font-size:22px;font-weight:800;" id="profileTotalTxns">0</div>
+          <div style="font-size:12px;opacity:0.7;">Transactions</div>
+        </div>
+        <div style="border-left:1px solid rgba(255,255,255,0.2);border-right:1px solid rgba(255,255,255,0.2);">
+          <div style="font-size:22px;font-weight:800;" id="profileTotalIncome">₹0</div>
+          <div style="font-size:12px;opacity:0.7;">Total Income</div>
+        </div>
+        <div>
+          <div style="font-size:22px;font-weight:800;" id="profileTotalExpense">₹0</div>
+          <div style="font-size:12px;opacity:0.7;">Total Expenses</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Settings Grid -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:16px;">
+
+      <!-- Preferences -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Preferences</div>
+        </div>
+        <div class="settings-list">
+
+          <!-- Dark Mode -->
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <div class="settings-icon" style="background:var(--bg-2);color:var(--text-muted);">
+                <i class="fa-solid fa-moon"></i>
+              </div>
+              <div>
+                <div class="settings-label">Dark Mode</div>
+                <div class="settings-desc">Switch to dark theme</div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="darkModeToggle">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <!-- Currency -->
+          <div class="settings-item">
+            <div class="settings-item-left">
+              <div class="settings-icon" style="background:var(--primary-light);color:var(--primary);">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+              </div>
+              <div>
+                <div class="settings-label">Currency</div>
+                <div class="settings-desc">Default currency symbol</div>
+              </div>
+            </div>
+            <select class="currency-select" id="currencySelect"></select>
+          </div>
+
+        </div>
+      </div><!-- /.card preferences -->
+
+      <!-- Account Details -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Account Details</div>
+        </div>
+        <div class="settings-list">
+          <div class="settings-item" style="flex-direction:column;align-items:flex-start;gap:12px;">
+            <div class="form-group" style="width:100%;margin-bottom:0;">
+              <label class="form-label dark" for="updateUsername">Username</label>
+              <div class="input-wrap">
+                <input class="form-input light-input" type="text" id="updateUsername" placeholder="Enter new username" style="padding-left:42px;">
+                <i class="fa-solid fa-user input-icon dark"></i>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm btn-full" id="saveProfileBtn">
+              <i class="fa-solid fa-floppy-disk"></i> Update Username
+            </button>
+          </div>
+        </div>
+      </div><!-- /.card account -->
+
+      <!-- Security -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Security</div>
+        </div>
+        <div class="settings-list">
+          <div class="settings-item" style="flex-direction:column;align-items:flex-start;gap:12px;">
+            <div class="form-group" style="width:100%;margin-bottom:0;">
+              <label class="form-label dark" for="updatePassword">New Password</label>
+              <div class="input-wrap">
+                <input class="form-input light-input" type="password" id="updatePassword" placeholder="Enter new password" style="padding-left:42px;">
+                <i class="fa-solid fa-lock input-icon dark"></i>
+              </div>
+            </div>
+            <button class="btn btn-outline btn-sm btn-full" id="savePasswordBtn">
+              <i class="fa-solid fa-shield-halved"></i> Update Password
+            </button>
+          </div>
+        </div>
+      </div><!-- /.card security -->
+
+    </div><!-- /.settings-grid -->
+
+
+
+    <!-- Data Management -->
+    <div class="card" style="margin-top:16px;">
+      <div class="card-header">
+        <div class="card-title">Data Management</div>
+      </div>
+      <div class="settings-list">
+
+        <div class="settings-item">
+          <div class="settings-item-left">
+            <div class="settings-icon" style="background:var(--secondary-light);color:var(--secondary);">
+              <i class="fa-solid fa-file-export"></i>
+            </div>
+            <div>
+              <div class="settings-label">Export Data</div>
+              <div class="settings-desc">Download all transactions as JSON</div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="exportBtn">
+            <i class="fa-solid fa-download"></i> Export
+          </button>
+        </div>
+
+        <div class="settings-item">
+          <div class="settings-item-left">
+            <div class="settings-icon" style="background:var(--warning-light);color:var(--warning);">
+              <i class="fa-solid fa-file-import"></i>
+            </div>
+            <div>
+              <div class="settings-label">Import Data</div>
+              <div class="settings-desc">Import from FINOVA JSON export</div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="importBtn">
+            <i class="fa-solid fa-upload"></i> Import
+          </button>
+          <input type="file" id="importFile" accept=".json" style="display:none;">
+        </div>
+
+        <div class="settings-item">
+          <div class="settings-item-left">
+            <div class="settings-icon" style="background:var(--danger-light);color:var(--danger);">
+              <i class="fa-solid fa-trash"></i>
+            </div>
+            <div>
+              <div class="settings-label">Reset All Data</div>
+              <div class="settings-desc">Permanently delete all transactions</div>
+            </div>
+          </div>
+          <button class="btn btn-danger btn-sm" id="resetBtn">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Logout -->
+    <div class="card" style="margin-top:16px;">
+      <button class="btn btn-danger btn-full" id="logoutBtn" style="padding:14px;">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        Sign Out
+      </button>
+    </div>
+
+  </section><!-- /profile -->
+
+</main><!-- /.main-content -->
+
+<!-- ══════════════ FAB ══════════════ -->
+<button class="fab" id="fab" title="Add Transaction">
+  <i class="fa-solid fa-plus"></i>
+</button>
+
+<!-- ══════════════ MODAL: ADD / EDIT TRANSACTION ══════════════ -->
+<div class="modal-overlay" id="txnModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modalTitle">Add Transaction</h3>
+      <button class="modal-close" onclick="closeModal('txnModal')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form id="txnForm" novalidate>
+
+        <!-- Type toggle -->
+        <div class="dash-form-group">
+          <label class="dash-label">Transaction Type</label>
+          <div class="type-toggle">
+            <button type="button" class="type-btn income active" data-type="income">
+              <i class="fa-solid fa-arrow-down"></i> Income
+            </button>
+            <button type="button" class="type-btn expense" data-type="expense">
+              <i class="fa-solid fa-arrow-up"></i> Expense
+            </button>
+          </div>
+          <!-- Hidden input holds actual value -->
+          <input type="hidden" id="txnType" value="expense">
+        </div>
+
+        <!-- Amount -->
+        <div class="dash-form-group">
+          <label class="dash-label" for="txnAmount">Amount *</label>
+          <input class="dash-input" type="number" id="txnAmount" placeholder="0.00" min="0.01" step="0.01" required>
+        </div>
+
+        <!-- Category -->
+        <div class="dash-form-group">
+          <label class="dash-label" for="txnCategory">Category *</label>
+          <select class="dash-input dash-select" id="txnCategory" required></select>
+        </div>
+
+        <!-- Date -->
+        <div class="dash-form-group">
+          <label class="dash-label" for="txnDate">Date *</label>
+          <input class="dash-input" type="date" id="txnDate" required>
+        </div>
+
+        <!-- Notes -->
+        <div class="dash-form-group">
+          <label class="dash-label" for="txnNotes">Notes (optional)</label>
+          <input class="dash-input" type="text" id="txnNotes" placeholder="Add a short note...">
+        </div>
+
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="cancelTxnBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveTxnBtn">
+        <i class="fa-solid fa-check"></i> Save Transaction
+      </button>
+    </div>
+  </div>
+</div><!-- /#txnModal -->
+
+
+<!-- ══════════════ MODAL: CONFIRM DELETE ══════════════ -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="confirm-dialog">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <h3>Are you sure?</h3>
+      <p id="confirmMsg">This action cannot be undone.</p>
+      <div class="btns">
+        <button class="btn btn-outline" id="cancelConfirmBtn">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn">
+          <i class="fa-solid fa-trash"></i> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div><!-- /#confirmModal -->
+
+
+<!-- ══════════════ CHATBOT WIDGET ══════════════ -->
+<div class="chatbot-fab" id="chatbotFab" onclick="toggleChatbot()" title="AI Financial Advisor">
+  <div class="chatbot-fab-icon">
+    <i class="fa-solid fa-robot" id="chatbotFabIcon"></i>
+  </div>
+  <div class="chatbot-fab-pulse"></div>
+</div>
+
+<div class="chatbot-panel" id="chatbotPanel">
+  <div class="chatbot-header">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="chatbot-avatar">
+        <i class="fa-solid fa-robot"></i>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:14px;color:white;">FINOVA AI Advisor</div>
+        <div style="font-size:11px;opacity:0.7;display:flex;align-items:center;gap:5px;">
+          <span class="chatbot-online-dot"></span> Powered by Gemini
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="chatbot-header-btn" onclick="clearChatHistory()" title="Clear chat">
+        <i class="fa-solid fa-trash-can fa-xs"></i>
+      </button>
+      <button class="chatbot-header-btn" onclick="toggleChatbot()" title="Close">
+        <i class="fa-solid fa-chevron-down fa-xs"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Suggested prompts -->
+  <div class="chatbot-suggestions" id="chatbotSuggestions">
+    <div class="chatbot-suggestions-label">Quick questions:</div>
+    <div class="chatbot-suggestions-chips">
+      <button class="suggestion-chip" onclick="sendSuggestion('How am I doing financially this month?')">📊 Monthly summary</button>
+      <button class="suggestion-chip" onclick="sendSuggestion('Where am I spending too much?')">💸 Overspending areas</button>
+      <button class="suggestion-chip" onclick="sendSuggestion('How can I save more money?')">💰 Saving tips</button>
+      <button class="suggestion-chip" onclick="sendSuggestion('Analyze my top expense categories')">🏷️ Category analysis</button>
+      <button class="suggestion-chip" onclick="sendSuggestion('Give me a budget plan based on my income')">📋 Budget plan</button>
+      <button class="suggestion-chip" onclick="sendSuggestion('Am I on track with my savings goals?')">🎯 Savings check</button>
+    </div>
+  </div>
+
+  <div class="chatbot-messages" id="chatbotMessages">
+    <!-- Messages injected here -->
+  </div>
+
+  <div class="chatbot-typing" id="chatbotTyping" style="display:none;">
+    <div class="chatbot-avatar-sm"><i class="fa-solid fa-robot fa-xs"></i></div>
+    <div class="typing-dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="chatbot-input-area">
+    <div class="chatbot-input-wrap">
+      <textarea
+        class="chatbot-textarea"
+        id="chatbotInput"
+        placeholder="Ask anything about your finances..."
+        rows="1"
+        onkeydown="handleChatKeydown(event)"
+        oninput="autoResizeTextarea(this)"></textarea>
+      <button class="chatbot-send-btn" id="chatbotSendBtn" onclick="sendChatMessage()">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+    <div style="font-size:10px;color:var(--text-light);text-align:center;margin-top:6px;">
+      FINOVA AI has access to your transaction data for personalized advice
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Script -->
+<!-- ══════════════ MODAL: SAVINGS GOAL ══════════════ -->
+<div class="modal-overlay" id="goalModal">
+  <div class="modal" style="max-width:450px;">
+    <div class="modal-header">
+      <h3 class="modal-title" id="goalModalTitle">Create Savings Goal</h3>
+      <button class="modal-close" onclick="closeModal('goalModal')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="goalForm">
+        <div class="dash-form-group">
+          <label class="dash-label">Goal Name *</label>
+          <input class="dash-input" type="text" id="goalName" placeholder="e.g., New Car, Emergency Fund" required>
+        </div>
+        <div class="dash-form-group">
+          <label class="dash-label">Target Amount *</label>
+          <input class="dash-input" type="number" id="goalTarget" placeholder="0.00" min="1" required>
+        </div>
+        <div class="dash-form-group">
+          <label class="dash-label">Initial Savings</label>
+          <input class="dash-input" type="number" id="goalCurrent" placeholder="0.00" min="0">
+        </div>
+        <div class="dash-form-group">
+          <label class="dash-label">Icon (Emoji)</label>
+          <input class="dash-input" type="text" id="goalIcon" placeholder="💰" maxlength="2">
+        </div>
+        <div class="dash-form-group">
+          <label class="dash-label">Target Date</label>
+          <input class="dash-input" type="date" id="goalDate">
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('goalModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveGoalBtn">
+        <i class="fa-solid fa-check"></i> Save Goal
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL: ADD TO GOAL ══════════════ -->
+<div class="modal-overlay" id="addSavingsModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Add Savings</h3>
+      <button class="modal-close" onclick="closeModal('addSavingsModal')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="addSavingsGoalName" style="font-weight:600;margin-bottom:12px;"></p>
+      <div class="dash-form-group">
+        <label class="dash-label">Amount to Add</label>
+        <input class="dash-input" type="number" id="addSavingsAmount" placeholder="0.00" min="0.01" step="0.01">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addSavingsModal')">Cancel</button>
+      <button class="btn btn-primary" id="confirmAddSavingsBtn">Add</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

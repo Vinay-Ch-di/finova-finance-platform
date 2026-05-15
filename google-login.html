@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in - Google Accounts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --google-blue: #1a73e8;
+      --google-blue-hover: #1765cf;
+      --text-dark: #202124;
+      --text-light: #5f6368;
+      --border-color: #dadce0;
+      --error-red: #d93025;
+    }
+
+    body { 
+      font-family: 'Roboto', sans-serif; 
+      background: #fff; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      min-height: 100vh; 
+      margin: 0; 
+      color: var(--text-dark);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+      padding: 48px 40px 36px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    @media (max-width: 450px) {
+      .container {
+        border: none;
+        padding: 24px;
+      }
+    }
+
+    .logo { 
+      width: 75px; 
+      height: 24px;
+      margin-bottom: 12px; 
+    }
+
+    h1 { 
+      font-size: 24px; 
+      font-weight: 400; 
+      margin: 0 0 8px; 
+      color: var(--text-dark);
+    }
+
+    .subtitle { 
+      font-size: 16px; 
+      color: var(--text-dark); 
+      margin: 0 0 32px; 
+    }
+
+    .input-container {
+      position: relative;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    input { 
+      width: 100%; 
+      padding: 13px 15px; 
+      border: 1px solid var(--border-color); 
+      border-radius: 4px; 
+      font-size: 16px; 
+      box-sizing: border-box; 
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus { 
+      border-color: var(--google-blue); 
+      box-shadow: inset 0 0 0 1px var(--google-blue);
+    }
+
+    input.error {
+      border-color: var(--error-red);
+    }
+
+    .error-text {
+      color: var(--error-red);
+      font-size: 12px;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      display: none;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 40px;
+    }
+
+    .link {
+      color: var(--google-blue);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .link:hover {
+      color: var(--google-blue-hover);
+    }
+
+    .btn-next { 
+      background: var(--google-blue); 
+      color: white; 
+      border: none; 
+      padding: 10px 24px; 
+      border-radius: 4px; 
+      font-size: 14px; 
+      font-weight: 500; 
+      cursor: pointer; 
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-next:hover { 
+      background: var(--google-blue-hover);
+      box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px 4px 4px;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      margin-bottom: 24px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .user-pill:hover {
+      background: #f8f9fa;
+    }
+
+    .avatar-sm {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #e8f0fe;
+      margin-right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--google-blue);
+      font-size: 10px;
+    }
+
+    .loading-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .loading-bar div {
+      height: 100%;
+      background: var(--google-blue);
+      animation: loading 2s infinite linear;
+      width: 30%;
+    }
+
+    @keyframes loading {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(333%); }
+    }
+
+    #google_btn_container {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-bar" id="loadingBar"><div></div></div>
+  
+  <div class="container">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google" class="logo">
+    <h1 id="mainTitle">Sign in</h1>
+    <p class="subtitle" id="mainSubtitle">Use your Google Account</p>
+
+    <div id="emailStep">
+      <div class="input-container">
+        <input type="email" id="emailInput" placeholder="Email or phone" autofocus autocomplete="username">
+        <div class="error-text" id="emailError">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          Enter a valid email
+        </div>
+      </div>
+      
+      <div style="text-align: left; margin-bottom: 40px;">
+        <a class="link">Forgot email?</a>
+      </div>
+
+      <p style="text-align: left; font-size: 14px; color: var(--text-light); line-height: 1.4; margin-bottom: 40px;">
+        Not your computer? Use Guest mode to sign in privately. <a class="link" style="font-size: 14px;">Learn more</a>
+      </p>
+
+      <div class="footer-actions">
+        <a class="link">Create account</a>
+        <button class="btn-next" id="emailNext">Next</button>
+      </div>
+    </div>
+
+    <div id="passwordStep" style="display: none;">
+      <div class="user-pill" id="backToEmail">
+        <div class="avatar-sm" id="avatarInitial">U</div>
+        <span id="displayEmail"></span>
+        <svg style="margin-left:4px" width="18" height="18" viewBox="0 0 24 24" fill="var(--text-light)"><path d="M7 10l5 5 5-5H7z"/></svg>
+      </div>
+
+      <div class="input-container">
+        <input type="password" id="passwordInput" placeholder="Enter your password" autocomplete="current-password">
+        <div class="error-text" id="passwordError">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          Wrong password. Try again.
+        </div>
+      </div>
+
+      <div style="text-align: left; margin-bottom: 40px;">
+        <label style="display: flex; align-items: center; font-size: 14px; cursor: pointer;">
+          <input type="checkbox" style="width: 18px; height: 18px; margin-right: 8px;"> Show password
+        </label>
+      </div>
+
+      <div class="footer-actions">
+        <a class="link">Forgot password?</a>
+        <button class="btn-next" id="passwordNext">Next</button>
+      </div>
+    </div>
+
+    <!-- Official Google Sign-In Button Integration -->
+    <div id="google_btn_container"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = { USER: 'finova_user', SESSION: 'finova_session' };
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const loadingBar = document.getElementById('loadingBar');
+
+    // Real-time email validation
+    document.getElementById('emailNext').onclick = () => {
+      const email = emailInput.value.trim();
+      if (!email.includes('@') || email.length < 5) {
+        showError('emailInput', 'emailError', 'Enter a valid email');
+        return;
+      }
+      
+      loadingBar.style.display = 'block';
+      setTimeout(() => {
+        loadingBar.style.display = 'none';
+        document.getElementById('emailStep').style.display = 'none';
+        document.getElementById('passwordStep').style.display = 'block';
+        document.getElementById('mainTitle').textContent = 'Welcome';
+        document.getElementById('mainSubtitle').style.display = 'none';
+        document.getElementById('displayEmail').textContent = email;
+        document.getElementById('avatarInitial').textContent = email[0].toUpperCase();
+        passwordInput.focus();
+      }, 600);
+    };
+
+    document.getElementById('backToEmail').onclick = () => {
+      document.getElementById('passwordStep').style.display = 'none';
+      document.getElementById('emailStep').style.display = 'block';
+      document.getElementById('mainTitle').textContent = 'Sign in';
+      document.getElementById('mainSubtitle').style.display = 'block';
+      emailInput.focus();
+    };
+
+    document.getElementById('passwordNext').onclick = () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (password.length < 4) {
+        showError('passwordInput', 'passwordError', 'Enter your password');
+        return;
+      }
+
+      loadingBar.style.display = 'block';
+      
+      // Simulate real-time login and session creation
+      setTimeout(() => {
+        const username = email.split('@')[0];
+        const expiry = Date.now() + (30 * 24 * 60 * 60 * 1000);
+        
+        // Save to real session storage used by FINOVA
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({ 
+          username, 
+          email,
+          expires: expiry,
+          avatar: `https://ui-avatars.com/api/?name=${username}&background=random`
+        }));
+
+        window.location.href = 'dashboard.html';
+      }, 1000);
+    };
+
+    function showError(inputId, errorId, msg) {
+      const input = document.getElementById(inputId);
+      const error = document.getElementById(errorId);
+      input.classList.add('error');
+      error.style.display = 'flex';
+      error.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg> ${msg}`;
+      input.focus();
+    }
+
+    // Initialize Google Identity Services (Real Google Auth)
+    window.onload = function () {
+      google.accounts.id.initialize({
+        client_id: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com", // Replace with your actual Client ID
+        callback: handleCredentialResponse
+      });
+      google.accounts.id.renderButton(
+        document.getElementById("google_btn_container"),
+        { theme: "outline", size: "large", width: 350 }
+      );
+    };
+
+    function handleCredentialResponse(response) {
+      // Decode JWT response
+      const payload = JSON.parse(atob(response.credential.split('.')[1]));
+      console.log("Logged in as: " + payload.name);
+      
+      // Real-time session creation from actual Google data
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({ 
+        username: payload.given_name || payload.name, 
+        email: payload.email,
+        expires: Date.now() + (30 * 24 * 60 * 60 * 1000),
+        avatar: payload.picture
+      }));
+
+      window.location.href = 'dashboard.html';
+    }
+  </script>
+</body>
+</html>
+
